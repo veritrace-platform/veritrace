@@ -78,6 +78,8 @@ go negative, because a database constraint enforces it.
 - A user of the **carrier** tenant (ADMIN or WAREHOUSE_MANAGER) assigns one of its active DRIVER users.
   Reassignment is allowed while the shipment is `CREATED`. It invalidates any active pickup code and emits
   `shipment.driver_assigned`.
+- The shipment keeps the driver's name as it was at assignment, so the owner's dock staff and the consignee can see
+  who carries the goods. Releasing the driver clears it.
 
 ## 6. Custody handover protocol
 
