@@ -182,6 +182,7 @@ never deleted)
 | `consignee_tenant_id` | uuid | FK `tenants` |
 | `carrier_tenant_id` | uuid | FK `tenants` |
 | `assigned_driver_id` | uuid | nullable FK `users` |
+| `assigned_driver_name` | text | Snapshot of the driver's `full_name` when assigned; null exactly when `assigned_driver_id` is |
 | `status` | text | `CREATED`, `IN_TRANSIT`, `DELIVERED`, `CANCELLED`, `RECALLED` |
 | `picked_up_at`, `delivered_at`, `cancelled_at`, `recalled_at` | timestamptz | nullable |
 | `created_by` | uuid | FK `users` |
@@ -200,7 +201,8 @@ Indexes: `(owner_tenant_id, created_at)`, `(lot_id)`, `(status)`, `(assigned_dri
 | `created_at` | timestamptz | |
 
 Only the owner adds participants. Assigning an external carrier replaces the owner's `CARRIER` row. The snapshot
-lets participants show each other's names without reading each other's tenant rows.
+lets participants show each other's names without reading each other's tenant rows. `shipments.assigned_driver_name`
+does the same for the carrier's driver.
 
 **`pickup_codes`** (RLS: participants)
 
@@ -477,6 +479,26 @@ participation first.
 - An SSCC has at most one open warning (partial unique index on `sscc` where `closed_at` is null).
 - The runtime role inserts warnings and may update only `closed_at`, `outcome`, `incident_id`,
   `lead_time_seconds`, and `updated_at`.
+
+**`shelf_life_alerts`** ([cold-chain-monitoring.md §8.3](../domain/cold-chain-monitoring.md#83-shelf-life-alerts))
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | uuid | PK |
+| `event_id` | uuid | unique; ID of the `cold_chain.shelf_life_reduced` event |
+| `sscc` | char(18) | unique with `status` |
+| `shipment_id` | uuid | |
+| `status` | text | `REDUCED`, `EXPIRED` |
+| `assessed_at` | timestamptz | device time of the assessment |
+| `shelf_life_q10` | numeric(4,2) | 1–10 |
+| `label_expiration_date`, `estimated_expiration_date` | date | |
+| `shelf_life_loss_hours`, `shelf_life_loss_percent`, `remaining_shelf_life_hours` | numeric(12,2) | as notified; remaining is negative past the estimated expiry |
+| `created_at` | timestamptz | |
+
+- `id` is a UUIDv7 with the assessment time, derived from `(sscc, status, assessed_at)`, so alerts sort by assessment.
+- The row is inserted in the transaction that raises `shipment_projection.shelf_life_status`, so it matches the
+  notified event; each status is recorded at most once per shipment.
+- The runtime role only inserts alerts.
 
 ---
 

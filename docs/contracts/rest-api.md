@@ -176,6 +176,7 @@ Roles and parties follow [access-control.md](../domain/access-control.md).
 | M1 | `GET` | `/api/v1/telemetry/warnings` | bearer | Excursion warnings across the caller's shipments (filter: `state=open\|closed`) |
 | M1 | `GET` | `/api/v1/telemetry/warnings/performance` | bearer | Forecast quality over `[from, to)` for the caller's shipments, optionally one `sscc`: warnings by outcome, precision, recall, lead time, and excursion time error ([cold-chain-monitoring.md §7.3](../domain/cold-chain-monitoring.md#73-forecast-quality)). `to` defaults to now and `from` to 7 days before it; at most 90 days. |
 | M1 | `GET` | `/api/v1/telemetry/shipments/{sscc}/thermal-exposure` | bearer | Thermal exposure (MKT, time and degree-minutes out of bounds) and shelf-life estimate ([cold-chain-monitoring.md §8](../domain/cold-chain-monitoring.md#8-thermal-exposure-and-shelf-life)) |
+| M1 | `GET` | `/api/v1/telemetry/shelf-life-alerts` | bearer | Shelf-life alerts notified for the caller's shipments, newest assessment first (filter: `status=REDUCED\|EXPIRED`), with the notification's `event_id` ([cold-chain-monitoring.md §8.3](../domain/cold-chain-monitoring.md#83-shelf-life-alerts)) |
 | M1 | `GET` | `/ws/v1/notifications` | subprotocol | WebSocket ([messaging.md §6](messaging.md#6-websocket-real-time-notifications)) |
 | M2 | `GET` | `/api/v1/public/telemetry/shipments/{sscc}/summary` | public | 15-minute series and incident summary for the public timeline |
 
