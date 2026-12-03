@@ -228,5 +228,7 @@ The goods are now expected to expire at about 13:00 UTC on 14 September instead 
 - When the status is worse than the last one notified for the shipment (`INTACT` < `REDUCED` < `EXPIRED`), the
   assessment produces `cold_chain.shelf_life_reduced` to `telemetry.forecasts` and pushes it to the shipment's
   participants and its assigned driver. Each status is notified at most once per shipment.
+- The same transaction records the alert, so `GET /api/v1/telemetry/shelf-life-alerts` lists the alerts notified for
+  the caller's shipments (a driver's: those assigned to it), with the event ID that the notification carried.
 - Shipments whose projection has no production date (created before shelf-life fields existed) have an exposure
   without the shelf-life part and no shelf-life alerts.
