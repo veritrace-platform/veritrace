@@ -66,7 +66,7 @@ main flows.
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| **M1 — Operational Core** | Multi-tenancy, GS1 catalog, lots and inventory, handover, recall, cold-chain monitoring | In progress |
+| **M1 — Operational Core** | Multi-tenancy, GS1 catalog, lots and inventory, handover, recall, real-time and predictive cold-chain monitoring | Done |
 | **M2 — Decentralized Trust** | Encrypted document vault, on-chain commitments, public verification, observability | Planned |
 
 Story-level status is tracked in the [roadmap](docs/roadmap.md).

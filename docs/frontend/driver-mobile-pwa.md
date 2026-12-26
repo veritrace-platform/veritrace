@@ -19,12 +19,12 @@ Endpoints are relative to `/api/v1`; `telemetry/…` is served by the telemetry 
 | Route | Purpose | Endpoints | Persona | Stories |
 | --- | --- | --- | --- | --- |
 | `/login` | Sign-in through the BFF; offers "Add to home screen" after the first sign-in | `POST /bff/session/login` | all | EP2-US11 |
-| `/` (driver) | Assignments: shipments assigned to me in `CREATED` or `IN_TRANSIT`, sorted by status then time, with pull-to-refresh | `GET /shipments?assigned_to_me=true` | Driver | EP2-US11 |
-| `/shipments/{id}` | Shipment card: SSCC, product, lot, bounds, origin and destination (name and "open in maps" link), status, live temperature with the current excursion state, primary action button | `GET /shipments/{id}`, `GET telemetry/shipments/{sscc}/readings?resolution=raw`, WebSocket `subscribe` | Driver | EP2-US11, EP3-US08 |
+| `/` (driver) | Assignments: shipments assigned to me in `CREATED` or `IN_TRANSIT`, sorted by status then time, with a refresh button | `GET /shipments?assigned_to_me=true` | Driver | EP2-US11 |
+| `/shipments/{id}` | Shipment card: SSCC, product, lot, bounds, origin and destination (name and "open in maps" link), status, live temperature with the current excursion state, open excursion warning with the forecast line, primary action button | `GET /shipments/{id}`, `GET telemetry/shipments/{sscc}/readings?resolution=raw`, `GET telemetry/shipments/{sscc}/warnings`, WebSocket `subscribe` | Driver | EP2-US11, EP3-US08, EP3-US12, EP3-US15 |
 | `/shipments/{id}/pickup` | Pickup wizard (§2.1) | `POST /shipments/{id}/pickup` | Driver | EP2-US11 |
 | `/shipments/{id}/checkpoint` | Checkpoint wizard (§2.2) | `GET /directory/locations/{gln}`, `POST /shipments/{id}/checkpoints` | Driver | EP2-US11 |
 | `/receive` | Dock receiving (§2.3) | `GET /shipments?sscc=`, `POST /shipments/{id}/delivery` | Dock receiver | EP2-US11 |
-| `/alerts` | Breach, warning, and recall notifications for my shipments | `GET telemetry/incidents`, `GET telemetry/warnings` | all | EP3-US08, EP3-US12 |
+| `/alerts` | Breach, warning, and recall notifications for my shipments | `GET telemetry/incidents`, `GET telemetry/warnings` | all | EP3-US08, EP3-US12, EP3-US15 |
 | `/settings` | Language, app version, logout, and camera and location permission status with how to enable them | `POST /bff/session/logout` | all | EP2-US11 |
 
 ## 2. Flows
@@ -69,9 +69,9 @@ Endpoints are relative to `/api/v1`; `telemetry/…` is served by the telemetry 
 ## 3. Behavior
 
 - **Alerts:** `cold_chain.breach_confirmed` for my shipments and `shipment.recalled` trigger a
-  full-width banner, sound, and vibration. `cold_chain.warning_issued` shows an amber banner with the bound
-  and the time left, so the driver can check the reefer before the breach. A recall replaces the shipment screen with a red "Do not
-  deliver; contact dispatch" state.
+  full-width banner, sound, and vibration. `cold_chain.warning_issued` shows an amber banner with the bound,
+  the time left, and what to do before the breach: close the door when `door_open` is true, check the reefer
+  otherwise. A recall replaces the shipment screen with a red "Do not deliver; contact dispatch" state.
 - **Offline:** a banner appears when offline. Assignments and shipment cards come from the cache with a
   timestamp. Every action button is disabled until the connection returns.
 - **Session:** the access token is kept in memory and refreshed through the BFF on app resume.

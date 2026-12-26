@@ -4,7 +4,7 @@
 
 | Milestone | Theme | Epics | Status |
 | --- | --- | --- | --- |
-| **M1 — Operational Core** | Multi-tenant WMS/TMS on GS1 identifiers with real-time and predictive cold-chain monitoring | EP0–EP3 | In progress |
+| **M1 — Operational Core** | Multi-tenant WMS/TMS on GS1 identifiers with real-time and predictive cold-chain monitoring | EP0–EP3 | Done |
 | **M2 — Decentralized Trust** | Encrypted documents, on-chain commitments, public verification, operations | EP4–EP7 | Planned |
 
 **Status values:** `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE`. A story is `DONE` when it meets the
@@ -26,7 +26,7 @@ document; they are not required in branch names, commits, or pull requests.
 | SCM-EP0-US03 | Go service skeleton: config, logging, trace context, problem responses, admin server, graceful shutdown, migrations, Docker image, CI | core-business-service, telemetry-stream-service | BE | DONE |
 | SCM-EP0-US04 | Organization-wide contribution files and repository hygiene | .github, all | BE | DONE |
 | SCM-EP0-US05 | Demonstration kit: idempotent seed data (tenants, users, locations, products, lots), end-to-end scenario script, and runbook | platform-infrastructure | BE | DONE |
-| SCM-EP0-US06 | Frontend foundations per ADR-0020/0021/0022: scaffold, typed API client, BFF session, i18n, real-time client, CI (one per repository) | enterprise-dashboard, driver-mobile-pwa, public-trace-portal | FE | TODO |
+| SCM-EP0-US06 | Frontend foundations per ADR-0020/0021/0022: scaffold, typed API client, BFF session, i18n, real-time client, CI (one per repository; the portal follows with SCM-EP6-US05) | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
 
 SCM-EP0-US05 comes last in M1. The kit seeds tenants, catalog data, and lots through the EP1–EP3 APIs, and its
 scenario script doubles as the M1 acceptance run.
@@ -40,7 +40,7 @@ scenario script doubles as the M1 acceptance run.
 | SCM-EP1-US03 | Authentication: login, EdDSA access tokens, rotating refresh tokens, logout, JWKS, rate limiting | core-business-service | BE | DONE |
 | SCM-EP1-US04 | User management and own-password change | core-business-service | BE | DONE |
 | SCM-EP1-US05 | Access control policy function (per-action party, role, state, and context) | core-business-service | BE | DONE |
-| SCM-EP1-US06 | Registration, login, BFF session, user management, and settings screens | enterprise-dashboard | FE | TODO |
+| SCM-EP1-US06 | Registration, login, BFF session, user management, and settings screens | enterprise-dashboard | FE | DONE |
 
 ### EP2 — GS1 warehouse and transport management
 
@@ -55,8 +55,8 @@ scenario script doubles as the M1 acceptance run.
 | SCM-EP2-US07 | Pickup handover: pickup code issuance and confirmation with SSCC scan and origin geo-fence | core-business-service | BE | DONE |
 | SCM-EP2-US08 | Transit checkpoints and delivery confirmation with destination geo-fence | core-business-service | BE | DONE |
 | SCM-EP2-US09 | Emergency lot recall across tenants with operational lock | core-business-service | BE | DONE |
-| SCM-EP2-US10 | Dashboard operations: overview, catalog, lots, inventory, shipments (create, assign, pickup code, delivery, cancel), recall, logistic label printing ([spec](frontend/enterprise-dashboard.md)) | enterprise-dashboard | FE | TODO |
-| SCM-EP2-US11 | PWA flows: driver assignments, pickup, checkpoints; dock receiving; offline read-only cache ([spec](frontend/driver-mobile-pwa.md)) | driver-mobile-pwa | FE | TODO |
+| SCM-EP2-US10 | Dashboard operations: overview, catalog, lots, inventory, shipments (create, assign, pickup code, delivery, cancel), recall, logistic label printing ([spec](frontend/enterprise-dashboard.md)) | enterprise-dashboard | FE | DONE |
+| SCM-EP2-US11 | PWA flows: driver assignments, pickup, checkpoints; dock receiving; offline read-only cache ([spec](frontend/driver-mobile-pwa.md)) | driver-mobile-pwa | FE | DONE |
 
 SCM-EP2-US01 was delivered with EP1, because tenant registration validates the headquarters GLN against the
 company prefix.
@@ -66,19 +66,22 @@ company prefix.
 | ID | Story | Repos | Owner | Status |
 | --- | --- | --- | --- | --- |
 | SCM-EP3-US01 | IoT fleet simulator with scripted scenarios (normal, short excursion, sustained breach, sensor gap) | platform-infrastructure | BE | DONE |
-| SCM-EP3-US02 | MQTT ingestion (shared subscription, validation) → `iot.telemetry.raw` | telemetry-stream-service | BE | DONE |
+| SCM-EP3-US02 | MQTT ingestion (durable subscription, validation) → `iot.telemetry.raw` | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US03 | Reading persistence: hypertable, idempotent batch insert, 15-minute continuous aggregate, dead-letter topic | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US04 | Shipment projection from `shipment.events` | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US05 | Breach detection engine: episodes, incidents with hashes, `telemetry.incidents` | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US06 | WebSocket notification hub: breaches, recalls, live reading subscriptions | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US07 | Telemetry read API: readings and incidents | telemetry-stream-service | BE | DONE |
-| SCM-EP3-US08 | Live temperature charts and alert center | enterprise-dashboard, driver-mobile-pwa | FE | TODO |
+| SCM-EP3-US08 | Live temperature charts and alert center | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
 | SCM-EP3-US09 | Excursion warnings: trend forecast, warning lifecycle with outcomes, `telemetry.forecasts`, notifications, warning API with forecast quality ([ADR-0023](adr/0023-predictive-excursion-warnings.md)) | telemetry-stream-service, platform-infrastructure | BE | DONE |
 | SCM-EP3-US10 | Thermal exposure and dynamic shelf life: product Q10, lot and shipment snapshots, exposure API (MKT, time and degree-minutes out of bounds), shelf-life alerts ([ADR-0024](adr/0024-thermal-exposure-and-dynamic-shelf-life.md)) | core-business-service, telemetry-stream-service | BE | DONE |
 | SCM-EP3-US11 | Simulator scenarios that build up (gradual warming, door opening, reefer failure), backdated replay, and a forecast evaluation run in the demonstration kit | platform-infrastructure | BE | DONE |
-| SCM-EP3-US12 | Warnings in the alert center and on the PWA; forecast quality and the thermal exposure card in the dashboard | enterprise-dashboard, driver-mobile-pwa | FE | TODO |
+| SCM-EP3-US12 | Warnings in the alert center and on the PWA; forecast quality and the thermal exposure card in the dashboard | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
+| SCM-EP3-US13 | Door state from devices with a door sensor, warnings that take it into account, excursion times from the recent trend ([ADR-0025](adr/0025-door-state-and-recent-trend.md)), and an ingest subscription that survives broker restarts ([ADR-0026](adr/0026-durable-ingest-subscription.md)) | telemetry-stream-service, platform-infrastructure | BE | DONE |
+| SCM-EP3-US14 | Interactive simulation: keys switch faults and the door on and off while a device reports | platform-infrastructure | BE | DONE |
+| SCM-EP3-US15 | Door state on the live chart, in warnings, and on the PWA | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
 
-SCM-EP3-US09 to US11 go beyond detection: the platform forecasts breaches before they happen and estimates what a
+SCM-EP3-US09 to US15 go beyond detection: the platform forecasts breaches before they happen and estimates what a
 breach cost the goods, and it measures the quality of its own forecasts.
 
 ---
@@ -114,7 +117,7 @@ breach cost the goods, and it measures the quality of its own forecasts.
 | SCM-EP6-US02 | Public scan verification with verdicts and impossible-travel detection | core-business-service | BE | TODO |
 | SCM-EP6-US03 | Public timeline API (core) and public telemetry summary (telemetry) | core-business-service, telemetry-stream-service | BE | TODO |
 | SCM-EP6-US04 | Label series management and QR printing | enterprise-dashboard | FE | TODO |
-| SCM-EP6-US05 | Public portal: verdict, timeline, temperature chart, on-chain proof links | public-trace-portal | FE | TODO |
+| SCM-EP6-US05 | Public portal: application foundations per ADR-0020, verdict, timeline, temperature chart, on-chain proof links | public-trace-portal | FE | TODO |
 
 ### EP7 — Observability and deployment
 

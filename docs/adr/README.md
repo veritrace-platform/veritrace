@@ -30,5 +30,7 @@ to `Superseded by ADR-XXXX`.
 | [0022](0022-driver-pwa-device-capabilities.md) | Driver PWA device capabilities | M1 |
 | [0023](0023-predictive-excursion-warnings.md) | Predictive excursion warnings | M1 |
 | [0024](0024-thermal-exposure-and-dynamic-shelf-life.md) | Thermal exposure and dynamic shelf life | M1 |
+| [0025](0025-door-state-and-recent-trend.md) | Door state and the recent trend in excursion warnings | M1 |
+| [0026](0026-durable-ingest-subscription.md) | Durable ingest subscription | M1 |
 
 New ADRs start from [the template](template.md). All ADRs above are `Accepted` unless marked otherwise.

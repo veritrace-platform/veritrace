@@ -37,11 +37,11 @@ The "Stories" column refers to [roadmap.md](../roadmap.md). Endpoints are relati
 | `/` | Overview: shipment counts by status, open breaches, open warnings, recent recalls, live alert feed; forecast quality of the last 7 days (precision, recall, median lead time) | `GET /shipments/summary`, `GET telemetry/incidents/summary`, `GET telemetry/incidents?state=open`, `GET telemetry/warnings?state=open`, `GET telemetry/warnings/performance` | all | EP2-US10, EP3-US08, EP3-US12 |
 | `/shipments` | List with filters (status, party, lot, SSCC search), cursor paging | `GET /shipments` | all | EP2-US10 |
 | `/shipments/new` | Create a shipment: pick a lot and origin (with available balance), quantity, destination by GLN (directory lookup preview), optional carrier by tenant code, optional driver when the carrier is the own tenant | `GET /lots`, `GET /inventory`, `GET /directory/locations/{gln}`, `GET /directory/tenants/{code}`, `GET /users?role=DRIVER`, `POST /shipments` | ADMIN, WM | EP2-US10 |
-| `/shipments/{id}` | Detail: header with status and SSCC, participants, assigned driver (`assigned_driver_name`), product and bounds, origin and destination, event timeline with hashes and a "Verify integrity" action, cold-chain chart with incidents and warnings (live when in transit; an open warning draws the trend to its predicted excursion time), thermal exposure card (MKT, time and degree-minutes out of bounds, estimated expiration date, remaining shelf life, status), available actions for the caller's party | `GET /shipments/{id}`, `GET /shipments/{id}/events`, `GET /shipments/{id}/integrity`, `GET telemetry/shipments/{sscc}/readings`, `GET telemetry/shipments/{sscc}/incidents`, `GET telemetry/shipments/{sscc}/warnings`, `GET telemetry/shipments/{sscc}/thermal-exposure`, WebSocket `subscribe` | all participants | EP2-US10, EP3-US08, EP3-US12 |
+| `/shipments/{id}` | Detail: header with status and SSCC, participants, assigned driver (`assigned_driver_name`), product and bounds, origin and destination, event timeline with hashes and a "Verify integrity" action, cold-chain chart with incidents and warnings (live when in transit; an open warning draws the trend to its predicted excursion time; the time the cargo door was open is shaded, for devices with a door sensor), map of the actual journey (§3), thermal exposure card (MKT, time and degree-minutes out of bounds, estimated expiration date, remaining shelf life, status), available actions for the caller's party | `GET /shipments/{id}`, `GET /shipments/{id}/events`, `GET /shipments/{id}/integrity`, `GET telemetry/shipments/{sscc}/readings`, `GET telemetry/shipments/{sscc}/incidents`, `GET telemetry/shipments/{sscc}/warnings`, `GET telemetry/shipments/{sscc}/thermal-exposure`, WebSocket `subscribe` | all participants | EP2-US10, EP3-US08, EP3-US12, EP3-US15 |
 | ↳ action **Assign carrier** | Owner sets the carrier by tenant code | `POST /shipments/{id}/carrier` | ADMIN, WM (owner) | EP2-US10 |
 | ↳ action **Assign driver** | Carrier picks one of its drivers | `POST /shipments/{id}/driver` | ADMIN, WM (carrier) | EP2-US10 |
 | ↳ action **Issue pickup code** | Shows the 6-digit code in large type with a 15-minute countdown. It is shown only once and never stored in the browser. | `POST /shipments/{id}/pickup-code` | ADMIN, WM (owner) | EP2-US10 |
-| ↳ action **Confirm delivery** | Consignee enters or scans the SSCC (USB scanner or webcam); the browser supplies the position | `POST /shipments/{id}/delivery` | ADMIN, WM (consignee) | EP2-US10 |
+| ↳ action **Confirm delivery** | Consignee enters the SSCC or scans it with a USB scanner; the browser supplies the position | `POST /shipments/{id}/delivery` | ADMIN, WM (consignee) | EP2-US10 |
 | ↳ action **Cancel** | Reason required; confirmation dialog | `POST /shipments/{id}/cancel` | ADMIN, WM (owner) | EP2-US10 |
 | `/shipments/{id}/label` | Printable A6 logistic label: GS1-128 `(00)` SSCC, human-readable SSCC, product, lot, destination ([gs1-identifiers.md §3.1](../domain/gs1-identifiers.md#31-sscc-on-logistic-labels)) | `GET /shipments/{id}` | ADMIN, WM (owner) | EP2-US10 |
 | `/lots` | List lots (filter by product and status) | `GET /lots` | ADMIN, WM | EP2-US10 |
@@ -50,7 +50,7 @@ The "Stories" column refers to [roadmap.md](../roadmap.md). Endpoints are relati
 | `/inventory` | Balances by location and lot | `GET /inventory`, `GET /locations` | ADMIN, WM | EP2-US10 |
 | `/catalog/products`, `/catalog/products/new`, `/catalog/products/{id}` | Product list, create, edit: GTIN (validated), name, description, temperature bounds, shelf-life Q10 (default 3.0), active flag | `GET/POST /products`, `GET/PATCH /products/{id}` | ADMIN, WM | EP2-US10 |
 | `/catalog/locations`, `/catalog/locations/new`, `/catalog/locations/{id}` | Location list, create, edit with a map to pick coordinates and preview the geo-fence circle | `GET/POST /locations`, `GET/PATCH /locations/{id}` | ADMIN | EP2-US10 |
-| `/alerts` | Breach incidents (open and resolved), excursion warnings (open and closed, with outcome and lead time), shelf-life alerts, and recall notifications, linked to shipments | `GET telemetry/incidents`, `GET telemetry/warnings`, `GET telemetry/shelf-life-alerts` | all | EP3-US08, EP3-US12 |
+| `/alerts` | Breach incidents (open and resolved), excursion warnings (open and closed, with outcome and lead time), shelf-life alerts, and recall notifications, linked to shipments | `GET telemetry/incidents`, `GET telemetry/warnings`, `GET telemetry/shelf-life-alerts` | all | EP3-US08, EP3-US12, EP3-US15 |
 | `/users`, `/users/new`, `/users/{id}` | User list, create, edit, deactivate | `GET/POST /users`, `GET/PATCH /users/{id}` | ADMIN | EP1-US06 |
 | `/settings/tenant` | Tenant profile | `GET/PATCH /tenant` | ADMIN | EP1-US06 |
 | `/settings/profile` | Own profile and password change | `GET /me`, `POST /me/password` | all | EP1-US06 |
@@ -68,8 +68,8 @@ The "Stories" column refers to [roadmap.md](../roadmap.md). Endpoints are relati
 
 - **Real-time:**
   - `cold_chain.breach_confirmed` raises a toast and increments the bell.
-  - `cold_chain.warning_issued` raises an amber toast ("8 °C expected in 4 min, rising 0.6 °C/min") and
-    increments the bell; `cold_chain.warning_closed` removes the warning.
+  - `cold_chain.warning_issued` raises an amber toast ("8 °C expected in 4 min, rising 0.6 °C/min", with the advice
+    to close the door when `door_open` is true and to check the reefer otherwise) and increments the bell; `cold_chain.warning_closed` removes the warning.
   - `cold_chain.shelf_life_reduced` raises a toast with the estimated expiration date. Alerts listed by
     `GET telemetry/shelf-life-alerts` and received live share the `event_id`.
   - `shipment.recalled` opens a **blocking modal** (red) listing the affected shipment. It stays until
@@ -80,5 +80,8 @@ The "Stories" column refers to [roadmap.md](../roadmap.md). Endpoints are relati
   shows `distance_meters` and `allowed_meters` from `OUTSIDE_GEOFENCE`.
 - **Label printing:** labels are rendered client-side with bwip-js into print-specific CSS pages. Nothing
   is sent to third-party services.
-- **Maps:** Leaflet with OpenStreetMap tiles (attribution shown), used only for picking and previewing
-  locations.
+- **Maps:** Leaflet with OpenStreetMap tiles (attribution shown).
+  - Location forms use a map to pick coordinates and preview the geo-fence.
+  - Shipment detail draws the journey from the positions in the readings: the route so far, the stretches where the
+    cargo was out of bounds, the facilities, and the latest position, with the distance covered and the distance left
+    to the destination. It follows live readings.

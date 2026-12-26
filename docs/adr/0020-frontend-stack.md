@@ -1,7 +1,7 @@
 # ADR-0020: Frontend stack
 
 - **Status:** Accepted
-- **Date:** 2026-09-26
+- **Date:** 2026-09-26; test setup and generated file names updated 2026-12-26 to match the M1 applications
 
 ## Context
 
@@ -35,8 +35,8 @@ and Renovate or Dependabot keeps them current.
 | Service worker (PWA) | Serwist (`@serwist/next`) | See ADR-0022 |
 | On-chain reads (portal) | viem | Read-only `verifyLeaf` calls; no wallet |
 | Lint and format | Biome | One tool for lint and format; CI runs `biome ci` |
-| Unit and component tests | Vitest + Testing Library + MSW | MSW handlers built from OpenAPI examples |
-| End-to-end tests | Playwright | Runs against the local stack (`make up-apps`) |
+| Unit and component tests | Vitest + Testing Library + MSW | API responses typed with the generated types |
+| End-to-end tests | Playwright | Runs the production build against a stand-in gateway in CI |
 | Accessibility | WCAG 2.2 AA | Radix primitives, Biome `a11y` rules, axe checks in Playwright |
 
 Repository layout (each frontend repository):
@@ -47,15 +47,16 @@ src/
   app/bff/…             backend-for-frontend route handlers (session only; ADR-0021)
   components/ui/        shadcn/ui components
   components/…          application components
-  lib/api/              generated OpenAPI types (schema.d.ts) and the typed client
+  lib/api/              generated OpenAPI types (core.d.ts, telemetry.d.ts) and the typed client
   lib/gs1/              GS1 check digit and parsing (tested with the shared test vectors)
   lib/realtime/         WebSocket client (reconnect, subscriptions)
   messages/             vi.json, en.json
-tests/                  unit and component tests; e2e/ for Playwright
+tests/                  unit and component tests
+e2e/                    Playwright tests and the stand-in gateway
 ```
 
 Scripts every repository provides: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`, and
-`api:generate`. The last one regenerates `lib/api/schema.d.ts` from the pinned OpenAPI URLs.
+`api:generate`. The last one regenerates the types from the OpenAPI documents of the sibling checkouts.
 
 ## Consequences
 

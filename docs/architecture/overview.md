@@ -110,7 +110,7 @@ sequenceDiagram
     participant UI as Dashboard / PWA
 
     S->>M: veritrace/v1/devices/{id}/telemetry (QoS 1)
-    M->>T: ingest (shared subscription)
+    M->>T: ingest (durable subscription)
     T->>K: iot.telemetry.raw (key = SSCC)
     K->>T: processor
     T->>DB: idempotent batch insert
@@ -122,7 +122,8 @@ sequenceDiagram
 
 The rules are in [cold-chain-monitoring.md](../domain/cold-chain-monitoring.md), and the engine design is
 in [ADR-0012](../adr/0012-cold-chain-detection-engine.md). Excursion warnings forecast a breach minutes ahead
-([ADR-0023](../adr/0023-predictive-excursion-warnings.md)), and the thermal exposure of a shipment estimates the
+([ADR-0023](../adr/0023-predictive-excursion-warnings.md),
+[ADR-0025](../adr/0025-door-state-and-recent-trend.md)), and the thermal exposure of a shipment estimates the
 shelf life its goods lost ([ADR-0024](../adr/0024-thermal-exposure-and-dynamic-shelf-life.md)).
 
 ### 5.3 Emergency recall
