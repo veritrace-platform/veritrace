@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-21
+- **Amended by:** [ADR-0025](0025-door-state-and-recent-trend.md)
 
 ## Context
 

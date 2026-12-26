@@ -381,6 +381,7 @@ participation first.
 | `device_id` | text | `^[A-Za-z0-9_-]{1,64}$` |
 | `temperature_celsius` | numeric(5,2) | |
 | `humidity_percent` | numeric(5,2) | nullable |
+| `door_open` | boolean | null for a device without a door sensor |
 | `latitude`, `longitude` | numeric(9,6) | |
 | `received_at` | timestamptz | |
 
@@ -467,8 +468,9 @@ participation first.
 | `bound` | text | `MAX` (rising) or `MIN` (falling) |
 | `bound_celsius` | numeric(5,2) | value of the bound |
 | `temperature_celsius` | numeric(5,2) | reading that issued the warning |
-| `slope_celsius_per_minute` | numeric(7,3) | fitted slope; positive toward `MAX` |
+| `slope_celsius_per_minute` | numeric(7,3) | slope of the trend that gives the predicted time; positive toward `MAX` |
 | `predicted_excursion_at` | timestamptz | not before `issued_at` |
+| `door_open` | boolean | an open door explains the rise; only with `MAX` |
 | `closed_at` | timestamptz | nullable while open |
 | `outcome` | text | `BREACHED`, `CLEARED`, `INCONCLUSIVE`; null exactly while open |
 | `incident_id` | uuid | set exactly when `BREACHED` |

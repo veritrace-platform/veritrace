@@ -4,7 +4,7 @@
 
 - **Readings:** sensors (reefer data loggers) publish readings for the SSCC they are attached to, every
   5 seconds by default. A reading has a device timestamp, temperature (°C), relative humidity (%), and
-  position.
+  position. A device with a door sensor also reports whether the door of the load space is open.
 - **Bounds:** `[T_min, T_max]`, taken from the shipment's product snapshot at creation time. Later changes
   to the product do not affect shipments that already exist.
 
@@ -84,7 +84,8 @@ never yields a second incident or a different event: a repeated event has the sa
 ## 7. Excursion warnings
 
 An excursion warning forecasts that a shipment's temperature will leave its bounds soon, so that someone can act
-before a breach ([ADR-0023](../adr/0023-predictive-excursion-warnings.md)). Warnings are advisory: they never change
+before a breach ([ADR-0023](../adr/0023-predictive-excursion-warnings.md),
+[ADR-0025](../adr/0025-door-state-and-recent-trend.md)). Warnings are advisory: they never change
 the breach rule of §4, and incidents never depend on them.
 
 ### 7.1 Forecast
@@ -98,6 +99,11 @@ reading is:
 - the **bound** it approaches: `T_max` when `b > 0`, `T_min` when `b < 0`;
 - the **time to excursion** `τ = (bound − T̂) / b`, or 0 when `T̂` is already past the bound, and the predicted
   excursion time, the reading's time plus `τ`.
+
+The predicted excursion time of a warning comes from the **recent trend**, the line through the readings of the last
+minute (at least 6 readings spanning 30 seconds), where that line has a slope of at least 0.05 °C per minute and
+reaches the bound sooner. When a load starts to warm, most of the 2-minute window still holds the steady readings
+before the rise, which flattens its line and puts the excursion too late.
 
 A forecast needs at least **12 readings spanning at least 60 seconds**. A gap longer than 15 seconds empties the
 window: as for episodes, missing data is not evidence of a trend. A reading out of bounds empties it too, so the
@@ -116,11 +122,18 @@ A reading in bounds **points at an excursion** when its forecast:
 1. has a slope of at least **0.05 °C per minute** that is significant: `|t| ≥ 3`;
 2. reaches the bound within the **horizon of 10 minutes**: `τ ≤ 10 min`;
 3. follows a real departure: the current temperature lies at least **0.3 °C** beyond the operating level, on the
-   side of the bound (above it when rising, below it when falling).
+   side of the bound (above it when rising, below it when falling);
+4. is not explained by an open door: when a reading of the last 2 minutes reports the door open and the temperature
+   rises, the bound must be at most **1 minute** away (by the recent trend) instead of 10.
 
 Rule 3 keeps a load that is recovering toward its level, for example after a door was closed, from raising a
 warning about the opposite bound. It compares observed medians, not the fitted line, because a straight line fitted
 across the end of a recovery overshoots the level.
+
+Rule 4 knows that people open doors on purpose and close them again. A door that is left open still raises a warning,
+about a minute ahead, which is enough to close it, and the warning records that the door was open. Once the door has
+been closed for 2 minutes, a load that keeps warming is warned about as usual. Devices without a door sensor leave
+rule 4 unused.
 
 ```mermaid
 stateDiagram-v2
@@ -133,7 +146,7 @@ stateDiagram-v2
 
 - **Issue:** a warning is issued when two consecutive readings point at an excursion and the SSCC has no open
   warning. It records the reading's time (`issued_at`) and temperature, the bound, the slope, and the predicted
-  excursion time. An SSCC has at most one open warning.
+  excursion time, and whether an open door explains the rise. An SSCC has at most one open warning.
 - **Breached:** when a breach is confirmed while a warning is open, the warning is closed as `BREACHED` at the
   confirmation and linked to the incident. Its **lead time** is the incident's `started_at` minus `issued_at`.
 - **Cleared:** when three consecutive readings in bounds have a forecast whose slope no longer moves toward the
