@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-25
+- **Amended by:** [ADR-0026](0026-durable-ingest-subscription.md)
 
 ## Context
 

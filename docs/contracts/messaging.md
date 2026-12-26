@@ -22,7 +22,7 @@ Compatibility rule:
 | QoS | 1 (at least once); retain disabled |
 | Authentication | Username and password per device. Local development also has the shared user `fleet-simulator`. |
 | Authorization (ACL) | A device may publish only to its own topic (`%u` pattern). `telemetry-ingest` may subscribe to `veritrace/v1/devices/+/telemetry`. |
-| Consumer | `telemetry-stream-service` through the shared subscription `$share/telemetry-ingest/veritrace/v1/devices/+/telemetry` |
+| Consumer | `telemetry-stream-service` through a durable subscription to `veritrace/v1/devices/+/telemetry`; several ingest instances join `$share/telemetry-ingest/veritrace/v1/devices/+/telemetry` instead ([ADR-0026](../adr/0026-durable-ingest-subscription.md)) |
 
 Payload (compact, because it is sent by constrained devices):
 
@@ -32,6 +32,7 @@ Payload (compact, because it is sent by constrained devices):
   "ts": 1788273000123,
   "temperature_c": 9.4,
   "humidity_pct": 65.2,
+  "door_open": false,
   "lat": 10.870500,
   "lng": 106.803500
 }
@@ -43,12 +44,15 @@ Payload (compact, because it is sent by constrained devices):
 | `ts` | integer | Device time, Unix epoch milliseconds |
 | `temperature_c` | number | −50…80 |
 | `humidity_pct` | number | 0…100; optional |
+| `door_open` | boolean | Whether the door of the load space is open; optional, sent by devices with a door sensor |
 | `lat`, `lng` | number | valid WGS-84 |
 
 The device ID is taken from the topic, never from the payload.
 
 Ingestion acknowledges a message only after Kafka has acknowledged its reading, and keeps its MQTT session
-across restarts, so the broker redelivers what was not acknowledged. The broker queues up to 50 000 unacknowledged
+across restarts, so the broker redelivers what was not acknowledged. The broker stores the session with its
+subscription (every 10 seconds and when it exits), so readings that arrive after a restart of the broker itself wait
+for the ingest service too. Devices keep a reading until the broker acknowledges it. The broker queues up to 50 000 unacknowledged
 readings for the ingest subscription, so a burst, such as the backlog that devices upload after an outage, is not
 dropped. A reading delivered twice is stored once.
 
@@ -215,13 +219,15 @@ data rather than domain events.
   "received_at": "2026-09-01T14:30:00.410Z",
   "temperature_celsius": 9.4,
   "humidity_percent": 65.2,
+  "door_open": false,
   "latitude": 10.8705,
   "longitude": 106.8035
 }
 ```
 
 - Values are rounded to the precision that the database stores: two decimals for temperature and humidity,
-  six for coordinates. `humidity_percent` is `null` when the device has no humidity sensor.
+  six for coordinates. `humidity_percent` is `null` when the device has no humidity sensor, and `door_open` when it
+  has no door sensor.
 - Timestamps carry milliseconds, the precision of device clocks.
 - Headers are `traceparent` (a new trace per reading) and `content-type`. Raw readings are not domain
   events, so they carry no `event-type`.
@@ -368,13 +374,15 @@ and not anchored on chain ([ADR-0023](../adr/0023-predictive-excursion-warnings.
   "bound_celsius": 8.0,
   "temperature_celsius": 6.4,
   "slope_celsius_per_minute": 0.62,
-  "predicted_excursion_at": "2026-09-01T14:29:15.000Z"
+  "predicted_excursion_at": "2026-09-01T14:29:15.000Z",
+  "door_open": false
 }
 ```
 
 - `bound` is `MAX` for a rising temperature and `MIN` for a falling one; `bound_celsius` is its value.
-- `temperature_celsius` is the reading that issued the warning, and `slope_celsius_per_minute` the fitted slope,
-  rounded to three decimals.
+- `temperature_celsius` is the reading that issued the warning, and `slope_celsius_per_minute` the slope of the trend
+  that gives the predicted time, rounded to three decimals.
+- `door_open` tells that the door was open within the two minutes before the warning, which explains the rise.
 
 **`cold_chain.warning_closed`**: `occurred_at` is `closed_at`.
 

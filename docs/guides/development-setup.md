@@ -93,8 +93,9 @@ the core API and replay a scenario of the IoT fleet simulator for its SSCC:
 
 ```bash
 cd platform-infrastructure
-make simulate-list                                         # normal, short-excursion, sustained-breach, sensor-gap
+make simulate-list                                         # normal, sustained-breach, door-left-open, and more
 make simulate SCENARIO=sustained-breach SSCC=<shipment SSCC>
+make simulate-live SSCC=<shipment SSCC>                    # keys switch the cooling, the door, and the sensor
 make psql-telemetry                                        # then: SELECT * FROM telemetry.sensor_readings;
 ```
 

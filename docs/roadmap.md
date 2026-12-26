@@ -66,7 +66,7 @@ company prefix.
 | ID | Story | Repos | Owner | Status |
 | --- | --- | --- | --- | --- |
 | SCM-EP3-US01 | IoT fleet simulator with scripted scenarios (normal, short excursion, sustained breach, sensor gap) | platform-infrastructure | BE | DONE |
-| SCM-EP3-US02 | MQTT ingestion (shared subscription, validation) → `iot.telemetry.raw` | telemetry-stream-service | BE | DONE |
+| SCM-EP3-US02 | MQTT ingestion (durable subscription, validation) → `iot.telemetry.raw` | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US03 | Reading persistence: hypertable, idempotent batch insert, 15-minute continuous aggregate, dead-letter topic | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US04 | Shipment projection from `shipment.events` | telemetry-stream-service | BE | DONE |
 | SCM-EP3-US05 | Breach detection engine: episodes, incidents with hashes, `telemetry.incidents` | telemetry-stream-service | BE | DONE |
@@ -77,8 +77,11 @@ company prefix.
 | SCM-EP3-US10 | Thermal exposure and dynamic shelf life: product Q10, lot and shipment snapshots, exposure API (MKT, time and degree-minutes out of bounds), shelf-life alerts ([ADR-0024](adr/0024-thermal-exposure-and-dynamic-shelf-life.md)) | core-business-service, telemetry-stream-service | BE | DONE |
 | SCM-EP3-US11 | Simulator scenarios that build up (gradual warming, door opening, reefer failure), backdated replay, and a forecast evaluation run in the demonstration kit | platform-infrastructure | BE | DONE |
 | SCM-EP3-US12 | Warnings in the alert center and on the PWA; forecast quality and the thermal exposure card in the dashboard | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
+| SCM-EP3-US13 | Door state from devices with a door sensor, warnings that take it into account, excursion times from the recent trend ([ADR-0025](adr/0025-door-state-and-recent-trend.md)), and an ingest subscription that survives broker restarts ([ADR-0026](adr/0026-durable-ingest-subscription.md)) | telemetry-stream-service, platform-infrastructure | BE | DONE |
+| SCM-EP3-US14 | Interactive simulation: keys switch faults and the door on and off while a device reports | platform-infrastructure | BE | DONE |
+| SCM-EP3-US15 | Door state on the live chart, in warnings, and on the PWA | enterprise-dashboard, driver-mobile-pwa | FE | DONE |
 
-SCM-EP3-US09 to US11 go beyond detection: the platform forecasts breaches before they happen and estimates what a
+SCM-EP3-US09 to US15 go beyond detection: the platform forecasts breaches before they happen and estimates what a
 breach cost the goods, and it measures the quality of its own forecasts.
 
 ---
