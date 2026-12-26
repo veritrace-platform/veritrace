@@ -51,6 +51,11 @@ Ingestion acknowledges a message only after Kafka has acknowledged its reading, 
 across restarts, so the broker redelivers what was not acknowledged. The broker queues up to 50 000 unacknowledged
 readings for the ingest subscription, so a burst, such as the backlog that devices upload after an outage, is not
 dropped. A reading delivered twice is stored once.
+
+Readings are acknowledged in batches, so the broker's in-flight limit caps throughput at that limit divided by the
+acknowledgement delay. Mosquitto's default of 20 messages held ingestion at about 400 readings per second;
+`max_inflight_messages 2000` lifts the cap above what one ingest instance needs.
+
 A reading that breaks a rule of [cold-chain-monitoring.md §2](../domain/cold-chain-monitoring.md#2-reading-validation)
 is acknowledged, counted, and logged, but not forwarded.
 
