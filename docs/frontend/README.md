@@ -1,8 +1,9 @@
 # Frontend Applications
 
-Specifications for the three VeriTrace frontends. Each application lives in its own repository and is
-built by the frontend owner. These documents define **what** each application does and the conventions
-they share. Code-level choices inside the stack below are left to the repository.
+Specifications for the three VeriTrace frontends. Each application lives in its own repository. These
+documents define **what** each application does and the conventions they share. Code-level choices inside
+the stack are left to the repository, and its README explains how to run and test it. The dashboard and the
+PWA are complete for M1; the portal is built in M2.
 
 | Application | Repository | Users | Specification |
 | --- | --- | --- | --- |
@@ -32,15 +33,15 @@ Related decisions:
 
 ## 2. API types and mocks
 
-- `pnpm api:generate` regenerates `src/lib/api/schema.d.ts`.
+- `pnpm api:generate` regenerates `src/lib/api/core.d.ts` and `src/lib/api/telemetry.d.ts`.
   - Sources: `../core-business-service/api/openapi.yaml` and `../telemetry-stream-service/api/openapi.yaml`
     (sibling checkouts), plus the relayer document in M2.
-  - CI uses the same files from the `develop` branch on GitHub.
-  - Generated files are committed, so builds never depend on the network.
+  - Generated files are committed, so builds and CI need neither the network nor the backend repositories.
+    Regenerate them when an OpenAPI document changes.
 - The typed client (`openapi-fetch`) is the only way to call the API. It adds the bearer token, handles a
   single refresh on `401 TOKEN_EXPIRED`, and converts problem documents into typed errors.
-- MSW handlers mock endpoints that are not implemented yet, using the OpenAPI examples. Remove each mock
-  when its backend story is `DONE`.
+- Tests do not need the backend: unit tests stub the API (MSW where a request is involved), and browser tests
+  run against a stand-in gateway (`e2e/support/gateway.mjs`) with responses typed by the generated types.
 
 ## 3. Shared UX conventions
 
@@ -74,7 +75,7 @@ Use the same tokens in every application:
 
 ## 4. Real-time client
 
-`lib/realtime` is shared by the dashboard and the PWA:
+The dashboard and the PWA each have a `lib/realtime` with the same behavior:
 
 - It connects once per session to `/ws/v1/notifications` with the subprotocols `veritrace.v1` and
   `bearer.<token>` ([messaging.md §6](../contracts/messaging.md#6-websocket-real-time-notifications)).
@@ -84,17 +85,18 @@ Use the same tokens in every application:
 - It dispatches messages to TanStack Query: it invalidates affected shipment, incident, warning, and lot queries,
   and raises UI notifications.
 
-## 5. Suggested CI checks
+## 5. CI checks
 
-A starting point for each frontend repository's CI; the frontend owner decides the final setup.
+Each frontend repository runs two jobs on every pull request:
 
-1. `pnpm install --frozen-lockfile`
-2. `biome ci`
-3. `pnpm typecheck`
-4. `pnpm test` (Vitest)
-5. `pnpm build`
+1. **Lint, types, and tests:** `pnpm lint` (Biome), `pnpm typecheck`, `pnpm test` (Vitest). The tests include a
+   check that the Vietnamese and English catalogs have the same keys.
+2. **Production build and browser tests:** `pnpm build`, then `pnpm test:e2e` (Playwright). The tests drive the
+   production build against the stand-in gateway, so they need no backend. They cover sign-in and session
+   refresh, live warnings and breaches, pickup, receiving, and offline behavior.
 
-Playwright end-to-end tests run on demand and before releases, against `make up-apps`.
+The path through the real services is covered by the acceptance run of the demonstration kit (`make demo` in
+`platform-infrastructure`).
 
 ## 6. Environments
 

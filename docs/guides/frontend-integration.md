@@ -21,7 +21,8 @@ forwards to them. Always open the gateway port.
 
 - REST types are generated from each service's `api/openapi.yaml` with `openapi-typescript`. Do not
   hand-write request or response types.
-- Endpoints not implemented yet are mocked with MSW from the same documents.
+- Tests stub the API with responses typed by the same documents
+  ([frontend/README.md §2](../frontend/README.md#2-api-types-and-mocks)).
 - WebSocket message types follow [messaging.md §6](../contracts/messaging.md#6-websocket-real-time-notifications).
 
 ## 3. Session (dashboard and PWA)
